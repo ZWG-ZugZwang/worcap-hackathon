@@ -1,4 +1,4 @@
-WORCAP — Previsão de Precipitação na América do Sul
+# WORCAP: Previsão de Precipitação na América do Sul
 
 ## 1. Problema
 
