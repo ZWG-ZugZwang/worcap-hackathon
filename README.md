@@ -11,15 +11,6 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Completed%20%26%20Evolving-123458?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Python-3.12-304B8E?style=for-the-badge&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/Kaggle-Notebook-4E8D9C?style=for-the-badge&logo=kaggle&logoColor=white" />
-  <img src="https://img.shields.io/badge/xarray-Data%20Analysis-123458?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/NumPy-Scientific%20Computing-304B8E?style=for-the-badge&logo=numpy&logoColor=white" />
-  <img src="https://img.shields.io/badge/Matplotlib-Visualization-4E8D9C?style=for-the-badge" />
-</p>
-
-<p align="center">
   <img src="https://img.shields.io/badge/Domain-Climate%20Science-123458?style=flat-square" />
   <img src="https://img.shields.io/badge/Task-Spatiotemporal%20Forecasting-304B8E?style=flat-square" />
   <img src="https://img.shields.io/badge/Dataset-ERA5%20Reanalysis-4E8D9C?style=flat-square" />
