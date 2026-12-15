@@ -3,13 +3,18 @@ __pycache__/
 *.py[codz]
 *$py.class
 
-# C extensions
-*.so
 
 # Distribution / packaging
 .Python
 build/
-develop-eggs/
+develop-eggs/__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.venv/
+venv/
+
+
 dist/
 downloads/
 eggs/
@@ -135,11 +140,6 @@ celerybeat.pid
 *.rdb
 *.aof
 *.pid
-
-# RabbitMQ
-mnesia/
-rabbitmq/
-rabbitmq-data/
 
 # ActiveMQ
 activemq-data/

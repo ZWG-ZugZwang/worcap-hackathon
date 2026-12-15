@@ -1,0 +1,86 @@
+project:
+  name: worcap-hackathon-zwg
+  challenge: worcap-inpe-era5-precipitation
+  target_variable: tp
+  target_units: mm/day
+  forecast_horizon_months: 1
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  reports_dir: reports/experiments
+  assets_dir: assets
+  sample_submission: data/raw/sample_submission.csv
+  test_features_file: teste_features.nc
+  train_target_file: treino_tp_alvo.nc
+
+  train_files:
+    tp: treino_tp.nc
+    t2: treino_t2.nc
+    cloud_cover: treino_cloud_cover.nc
+    surface_pressure: treino_surface_pressure.nc
+    shum_850: treino_shum_850.nc
+    rel_hum_850: treino_rel_hum_850.nc
+    temperature_850: treino_temperature_850.nc
+    geopotential_850: treino_geopotential_850.nc
+    u_850: treino_u_850.nc
+    v_850: treino_v_850.nc
+
+grid:
+  spatial_resolution_deg: 0.25
+  lat_min: -60.0
+  lat_max: 15.0
+  lon_min: -90.0
+  lon_max: -25.0
+  n_lat: 301
+  n_lon: 261
+  n_points: 78561
+  lat_ascending: true
+
+variables:
+  target_input: tp
+  target_output: tp_alvo
+  atmospheric:
+    - t2
+    - cloud_cover
+    - surface_pressure
+    - shum_850
+    - rel_hum_850
+    - temperature_850
+    - geopotential_850
+    - u_850
+    - v_850
+  all_predictors:
+    - tp
+    - t2
+    - cloud_cover
+    - surface_pressure
+    - shum_850
+    - rel_hum_850
+    - temperature_850
+    - geopotential_850
+    - u_850
+    - v_850
+
+time_splits:
+  historical_start: "1940-01"
+  historical_end: "2022-12"
+  internal_validation:
+    train_start: "1940-01"
+    train_end: "2017-12"
+    val_start: "2018-01"
+    val_end: "2022-12"
+  evaluation_period:
+    test_start: "2023-01"
+    test_end: "2024-12"
+    public_leaderboard_end: "2023-12"
+    private_leaderboard_start: "2024-01"
+    n_months: 24
+    lag_min: 1
+    lag_max: 24
+
+submission:
+  id_column: id
+  prediction_column: tp_mm_day
+  expected_rows: 1885464
+  output_path: reports/experiments/submission.csv

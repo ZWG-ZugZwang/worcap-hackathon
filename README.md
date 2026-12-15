@@ -59,18 +59,18 @@ The project uses **ERA5 monthly reanalysis data**, which combines numerical weat
 
 ### Atmospheric & Surface Variables
 
-| Variable           | Description                          | Physical Role                                |
-| ------------------ | ------------------------------------ | -------------------------------------------- |
-| `tp`               | Total precipitation                  | Target field & historical rainfall signal    |
-| `t2`               | 2-meter temperature                  | Surface thermal state & energy context       |
-| `cloud_cover`      | Cloud cover                          | Radiative & convective cloud presence        |
-| `surface_pressure` | Surface pressure                     | Large-scale synoptic pressure patterns       |
-| `shum_850`         | Specific humidity at 850 hPa         | Low-level moisture availability              |
-| `rel_hum_850`      | Relative humidity at 850 hPa         | Low-level saturation & moisture transport    |
-| `temperature_850`  | Temperature at 850 hPa               | Lower-tropospheric thermal structure         |
-| `geopotential_850` | Geopotential at 850 hPa              | Circulation & height anomalies at 850 hPa    |
-| `u_850`            | Zonal wind component at 850 hPa      | West–east atmospheric flow                   |
-| `v_850`            | Meridional wind component at 850 hPa | South–north moisture & air-mass advection    |
+| Variable           | Description                          | Physical Role                             |
+| ------------------ | ------------------------------------ | ----------------------------------------- |
+| `tp`               | Total precipitation                  | Target field & historical rainfall signal |
+| `t2`               | 2-meter temperature                  | Surface thermal state & energy context    |
+| `cloud_cover`      | Cloud cover                          | Radiative & convective cloud presence     |
+| `surface_pressure` | Surface pressure                     | Large-scale synoptic pressure patterns    |
+| `shum_850`         | Specific humidity at 850 hPa         | Low-level moisture availability           |
+| `rel_hum_850`      | Relative humidity at 850 hPa         | Low-level saturation & moisture transport |
+| `temperature_850`  | Temperature at 850 hPa               | Lower-tropospheric thermal structure      |
+| `geopotential_850` | Geopotential at 850 hPa              | Circulation & height anomalies at 850 hPa |
+| `u_850`            | Zonal wind component at 850 hPa      | West–east atmospheric flow                |
+| `v_850`            | Meridional wind component at 850 hPa | South–north moisture & air-mass advection |
 
 ---
 
@@ -109,12 +109,12 @@ Initial exploratory data analysis established the structure, completeness, and s
 ### 2. Baseline Models
 Simple, interpretable benchmarks establish reference performance before ML modeling:
 
-| Baseline            | Description                                             | Status      |
-| ------------------- | ------------------------------------------------------- | ----------- |
-| Monthly climatology | Historical monthly mean precipitation from training data  | Implemented |
-| Persistence         | Uses the previous month's precipitation                 | Planned     |
-| Anomaly persistence | Combines monthly climatology with prior-month anomaly   | Planned     |
-| Moving average      | Uses rolling historical precipitation windows           | Planned     |
+| Baseline            | Description                                              | Status      |
+| ------------------- | -------------------------------------------------------- | ----------- |
+| Monthly climatology | Historical monthly mean precipitation from training data | Implemented |
+| Persistence         | Uses the previous month's precipitation                  | Planned     |
+| Anomaly persistence | Combines monthly climatology with prior-month anomaly    | Planned     |
+| Moving average      | Uses rolling historical precipitation windows            | Planned     |
 
 ### 3. Machine Learning & Refinement Directions
 Once baselines and error diagnostics are complete, planned refinements include:
@@ -126,16 +126,17 @@ Once baselines and error diagnostics are complete, planned refinements include:
 
 ---
 
-## Baseline Results
+## Baseline & Challenge Results
 
-The first completed baseline computes monthly climatology strictly from the training split to prevent leakage:
+The initial climatological reference computes monthly climatology strictly from the training split to prevent leakage:
 
 - **Training period:** 1940–2017
 - **Validation period:** 2018–2022
 
-| Model               | Validation RMSE | Notes                                 |
-| ------------------- | --------------- | ------------------------------------- |
-| Monthly climatology | `2.3612 mm/day` | Internal chronological validation score |
+| Run / Model          | Score / RMSE    | Notes                                          |
+| -------------------- | --------------- | ---------------------------------------------- |
+| Monthly climatology  | `2.3612 mm/day` | Internal chronological validation score (RMSE) |
+| Challenge submission | `1.85077`       | Recorded competition submission score          |
 
 Because RMSE penalizes large errors quadratically, tracking **where** (regions, seasons, and extreme rainfall months) errors spike is a priority for upcoming iterations.
 
@@ -150,15 +151,15 @@ Because RMSE penalizes large errors quadratically, tracking **where** (regions, 
 
 ## Technology Stack
 
-| Technology       | Role in Project                        |
-| ---------------- | -------------------------------------- |
-| Python 3.12      | Core language and scientific workflow  |
-| Kaggle Notebooks | Initial experiment environment         |
+| Technology       | Role in Project                         |
+| ---------------- | --------------------------------------- |
+| Python 3.12      | Core language and scientific workflow   |
+| Kaggle Notebooks | Initial experiment environment          |
 | `xarray`         | Multidimensional climate array handling |
-| `NumPy`          | Numerical operations and grid math     |
-| `Matplotlib`     | Spatial maps and climatology visuals   |
-| NetCDF           | Multidimensional climate data format   |
-| CSV              | Forecast submission format             |
+| `NumPy`          | Numerical operations and grid math      |
+| `Matplotlib`     | Spatial maps and climatology visuals    |
+| NetCDF           | Multidimensional climate data format    |
+| CSV              | Forecast submission format              |
 
 ---
 
@@ -166,26 +167,29 @@ Because RMSE penalizes large errors quadratically, tracking **where** (regions, 
 
 ```text
 zugzwang/
+├── configs/
+│
 ├── notebooks/
-│   ├── 01_eda.ipynb
-│   ├── 02_baselines.ipynb
-│   └── 03_model_experiments.ipynb
+│   ├── 01-eda.ipynb
+│   ├── 02-baselines.ipynb
+│   ├── 03-snippets.ipynb
+│   └── 04-previsao-precipitacao-pipeline.ipynb
 │
 ├── src/
 │   ├── data/
 │   ├── features/
 │   ├── models/
-│   └── evaluation/
+│   ├── evaluation/
+│   └── submission/
+│       └── submission.csv # 1.85077 score
 │
 ├── assets/
-│   ├── precipitation-banner.gif
-│   ├── precipitation-map.png
-│   └── monthly-climatology.gif
 │
 ├── reports/
 │   └── experiments/
 │
 ├── docs/
+├── .gitignore
 ├── CHANGELOG.md
 ├── README.md
 └── requirements.txt
@@ -195,10 +199,10 @@ zugzwang/
 
 ## Reproducing the Experiments
 
-1. Open the notebooks in `notebooks/`.
+1. Open the notebooks in `notebooks/` (`01-eda.ipynb`, `02-baselines.ipynb`, `03-snippets.ipynb`, and `04-previsao-precipitacao-pipeline.ipynb`).
 2. Attach the precipitation forecasting competition / ERA5 dataset.
 3. Configure the dataset path in the notebook environment.
-4. Run `01_eda.ipynb` followed by `02_baselines.ipynb`.
+4. Run the notebooks in sequence to inspect the data, verify baselines, and review the forecasting pipeline.
 
 *The raw competition dataset is not hosted in this repository; please follow the original dataset and challenge terms for access.*
 
@@ -209,6 +213,7 @@ zugzwang/
 - [x] Initial dataset inspection & EDA
 - [x] Chronological train/validation split
 - [x] Monthly climatology baseline (`2.3612 mm/day` internal RMSE)
+- [x] Challenge submission pipeline (`1.85077` recorded score)
 - [ ] Export EDA figures & climatology animation to `assets/`
 - [ ] Implement persistence, anomaly persistence, and moving-average baselines
 - [ ] Build spatial error maps and seasonal/regional error analysis
@@ -231,9 +236,9 @@ zugzwang/
 
 Originally developed by **Team ZugZwang** during a precipitation forecasting challenge, and actively refined as an ongoing research and engineering portfolio project.
 
-| Member              | Links |
-| ------------------- | ----- |
-| Raphaela Monteiro   | [GitHub](https://github.com/raphaelamonteiro) · [LinkedIn](https://www.linkedin.com/in/raphaelamonteiro/) |
+| Member              | Links                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Raphaela Monteiro   | [GitHub](https://github.com/raphaelamonteiro) · [LinkedIn](https://www.linkedin.com/in/raphaelamonteiro/)     |
 | Raul Germano Duarte | [GitHub](https://github.com/Raul-Germano-Rosendo) · [LinkedIn](https://www.linkedin.com/in/raul-germano-rod/) |
 
 ---
