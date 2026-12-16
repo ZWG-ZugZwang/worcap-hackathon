@@ -109,12 +109,12 @@ Initial exploratory data analysis established the structure, completeness, and s
 ### 2. Baseline Models
 Simple, interpretable benchmarks establish reference performance before ML modeling:
 
-| Baseline            | Description                                              | Status      |
-| ------------------- | -------------------------------------------------------- | ----------- |
-| Monthly climatology | Historical monthly mean precipitation from training data | Implemented |
-| Persistence         | Uses the previous month's precipitation                  | Planned     |
-| Anomaly persistence | Combines monthly climatology with prior-month anomaly    | Planned     |
-| Moving average      | Uses rolling historical precipitation windows            | Planned     |
+| Baseline            | Description                                              | Status    |
+| ------------------- | -------------------------------------------------------- | --------- |
+| Monthly climatology | Historical monthly mean precipitation from training data | Evaluated |
+| Persistence         | Uses the previous month's precipitation                  | Evaluated |
+| Anomaly persistence | Combines monthly climatology with prior-month anomaly    | Evaluated |
+| Moving average      | Uses rolling historical precipitation windows            | Planned   |
 
 ### 3. Machine Learning & Refinement Directions
 Once baselines and error diagnostics are complete, planned refinements include:
@@ -128,17 +128,26 @@ Once baselines and error diagnostics are complete, planned refinements include:
 
 ## Baseline & Challenge Results
 
-The initial climatological reference computes monthly climatology strictly from the training split to prevent leakage:
+Experiments are evaluated chronologically using training data only to compute climatology and anomalies, keeping the test period (`2023–2024`) isolated until refitting:
 
-- **Training period:** 1940–2017
-- **Validation period:** 2018–2022
+- **Internal validation split:** Train `1940–2017` · Validation `2018–2022`
+- **Metric:** Root Mean Squared Error (`RMSE`, in `mm/day`) over the South American grid
 
-| Run / Model          | Score / RMSE    | Notes                                          |
-| -------------------- | --------------- | ---------------------------------------------- |
-| Monthly climatology  | `2.3612 mm/day` | Internal chronological validation score (RMSE) |
-| Challenge submission | `1.85077`       | Recorded competition submission score          |
+| Model / Run | Validation RMSE | Skill vs. Climatology | Notes |
+| --- | --- | --- | --- |
+| Persistence ($M \to M+1$) | `2.8005 mm/day` | `-48.0%` (worse) | Prior-month precipitation directly |
+| Climatology + Persisted Anomaly | `2.4060 mm/day` | `-27.1%` (worse) | Combines climatology with prior anomaly |
+| Monthly Climatology (aligned $M \to M+1$) | `1.8922 mm/day` | `0.0%` (reference) | Historical monthly mean from training split |
+| Ridge Regression | `1.8597 mm/day` | `+1.72%` | Linear regularized model on climate/lag features |
+| LightGBM | `1.8410 mm/day` | `+2.71%` | Checked on full grid (`1.8397 mm/day` variant) |
 
-Because RMSE penalizes large errors quadratically, tracking **where** (regions, seasons, and extreme rainfall months) errors spike is a priority for upcoming iterations.
+> **Submission provenance note:** The recorded challenge submission score is `1.85077` (public/private split and final rank to be documented in `reports/experiments/submissions.md`). Audit checks on the versioned CSV flagged a mismatch between the file's monthly repetition and model outputs—regenerating and verifying the exact submission artifact from the pipeline is part of the cleanup roadmap.
+
+### Scientific Takeaways
+
+- **Why persistence trails climatology:** Monthly precipitation anomalies over South America have low month-to-month persistence (`2.8005` vs. `1.8922 mm/day`). Relying rawly on last month's rain or anomaly amplifies noise; seasonal cycle carries most of the baseline skill.
+- **What linear and tree models actually do:** Ridge (`1.8597`) acts like a damped/shrunk persistence and atmospheric response, while LightGBM (`1.8410`) extracts modest nonlinear signal (~2.7% RMSE reduction). In monthly spatial precipitation forecasting, beating aligned climatology consistently is non-trivial.
+- **Validation & leakage caveats to address:** Current validation uses a single `2018–2022` window (dominated by La Niña conditions, whereas `2023–2024` includes a strong El Niño) and uses the validation split for early stopping in LightGBM, while refit anomalies mix `1940–2017` and `1940–2022` reference climatologies. Rolling-origin validation and anomaly-base consistency are next priorities before scaling to heavier architectures.
 
 ---
 
@@ -166,33 +175,23 @@ Because RMSE penalizes large errors quadratically, tracking **where** (regions, 
 ## Repository Structure
 
 ```text
-zugzwang/
+worcap-hackathon/
 ├── configs/
-│
+│   └── config.yaml
+├── docs/
 ├── notebooks/
 │   ├── 01-eda.ipynb
 │   ├── 02-baselines.ipynb
 │   ├── 03-snippets.ipynb
 │   └── 04-previsao-precipitacao-pipeline.ipynb
-│
 ├── src/
-│   ├── data/
-│   ├── features/
-│   ├── models/
-│   ├── evaluation/
+│   ├── __init__.py
 │   └── submission/
-│       └── submission.csv # 1.85077 score
-│
-├── assets/
-│
-├── reports/
-│   └── experiments/
-│
-├── docs/
+│       └── submission.csv
 ├── .gitignore
 ├── CHANGELOG.md
 ├── README.md
-└── requirements.txt
+└── README.pt-BR.md
 ```
 
 ---
@@ -212,10 +211,10 @@ zugzwang/
 
 - [x] Initial dataset inspection & EDA
 - [x] Chronological train/validation split
-- [x] Monthly climatology baseline (`2.3612 mm/day` internal RMSE)
+- [x] Monthly climatology baseline (`1.8922 mm/day` internal RMSE)
 - [x] Challenge submission pipeline (`1.85077` recorded score)
 - [ ] Export EDA figures & climatology animation to `assets/`
-- [ ] Implement persistence, anomaly persistence, and moving-average baselines
+- [ ] Implement and log moving-average baseline
 - [ ] Build spatial error maps and seasonal/regional error analysis
 - [ ] Engineer lag, anomaly, and atmospheric (`850 hPa` / surface) features
 - [ ] Benchmark ML & spatiotemporal deep learning models and ensemble approaches
